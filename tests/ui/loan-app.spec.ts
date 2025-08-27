@@ -1,18 +1,39 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import {SmallLoanPage} from "../pages/small-loan-page";
+import {LoanDecisionPage} from "../pages/loan-decision-page";
 
-test('has title', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+let smallLoanPage: SmallLoanPage
+let loanDecisionPage: LoanDecisionPage
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Playwright/);
-});
+test.beforeEach( async ({ page }) => {
+  smallLoanPage = new SmallLoanPage(page)
+  loanDecisionPage = new LoanDecisionPage(page)
+  await smallLoanPage.openPage()
+})
 
-test('get started link', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+test('Loan app flow - continue button is disabled', async () => {
+  await smallLoanPage.clickApplyNowButton()
+})
 
-  // Click the get started link.
-  await page.getByRole('link', { name: 'Get started' }).click();
+test('Loan app flow - user happy flow', async () => {
+  await smallLoanPage.clickApplyNowButton()
+  await smallLoanPage.successfulLogin()
+  await loanDecisionPage.clickContinueButton()
+  await loanDecisionPage.clickSuccessOkButton()
+})
 
-  // Expects page to have a heading with the name of Installation.
-  await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
-});
+test('Loan app flow - incorrect loan amount value', async () => {
+  await smallLoanPage.incorrectLoanAmountValue('499')
+  await smallLoanPage.correctLoanAmountValue('5000')
+  await smallLoanPage.incorrectLoanAmountValue('10001')
+})
+
+test('Loan app flow - verify scroll action', async () => {
+  await smallLoanPage.hoverOnSecondImage()
+  await smallLoanPage.clickOnSecondImage()
+  await smallLoanPage.clickOnFirstImage()
+})
+
+test('Loan app flow - verify loan period options', async () => {
+  await smallLoanPage.countLoanPeriodOptions(7)
+})
